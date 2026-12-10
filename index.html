@@ -107,6 +107,25 @@ body.wv .bb{display:none}
 #rres{min-height:34px;text-shadow:0 0 14px #f5c542}
 #au{width:64px;height:64px;border-radius:50%;font-size:13px;margin-right:14px;vertical-align:middle}
 #au.on{background:linear-gradient(#ffe27a,#c88500);color:#222}
+
+#ball{width:4.2%;height:4.2%;background:radial-gradient(circle at 35% 30%,#fff,#ddd 40%,#888 80%);box-shadow:0 3px 4px #000c,0 0 6px #fff6}
+#rwrap:after{content:"";position:absolute;inset:3%;border-radius:50%;background:radial-gradient(ellipse at 30% 20%,#fff5 0,#fff0 40%);pointer-events:none}
+#hist{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+#hist span{width:30px;height:30px;line-height:26px;border-radius:50%;font-size:13px;font-weight:700;border:2px solid #f5c542}
+#st{font-size:13px;color:#ddd;margin-bottom:6px}
+#rg button.hit{animation:hit .5s ease-in-out 6;outline:3px solid #ffe27a;z-index:2}
+@keyframes hit{50%{filter:brightness(1.9);transform:scale(1.12)}}
+.sel{outline:3px solid #ffe27a;transform:translateY(-4px);box-shadow:0 0 16px #ffe27a!important}
+@media(min-width:900px){
+body.rl main{max-width:1200px}
+#g-rul.on{display:grid;grid-template-columns:minmax(420px,1fr) 1.35fr;gap:16px;align-items:start}
+#rwv[hidden],#rtab[hidden]{display:block!important}
+#rwv{order:1;position:sticky;top:70px}#rtab{order:2}
+body.wv .bb{display:block}
+#rback{display:none!important}
+#rwrap{width:min(500px,100%)}
+#rg button{padding:17px 0;font-size:15px}
+}
 </style></head><body class="home">
 <div id="wheelbox"><div class="wc"><h2 style="margin:0 0 8px;color:var(--g)">🎁 Bonusové koleso</h2><div class="pt">▼</div><canvas id="wh" width="300" height="300"></canvas><h3 id="wres">Roztoč koleso a vyhraj coiny!</h3><button id="go" class="gold">🎡 ROZTOČIŤ</button><button id="claim" class="gold" hidden>🪙 CLAIM</button></div></div>
 <header><span class="logo">♠ CP CASINO ♦</span><span><button id="mt">🔊</button><span id="bal">0</span></span></header>
@@ -125,8 +144,8 @@ body.wv .bb{display:none}
 
 <section id="g-rul"><div class="card" id="rtab"><small>Polož žetóny na stôl (každý klik = tvoja stávka) a stlač SPIN. Číslo 36×, stĺpec a tucet 3×, farba, párne/nepárne a polovice 2×.</small>
 <div id="rg"></div><div id="ro"></div><div class="m" id="rt">Žiadne stávky</div>
-<button class="gold" id="rsp">🎡 SPIN</button> <button id="rrb">↻ Zopakuj</button> <button id="rc">Zruš stávky</button></div>
-<div class="card" id="rwv" hidden><div id="rwrap"><canvas id="rst" width="600" height="600"></canvas><canvas id="rwh" width="600" height="600"></canvas><i id="ball"></i></div><div id="rn">?</div><div class="m" id="rres" style="font-size:22px"></div><div id="rb" style="color:#ccc;margin-bottom:8px"></div><button class="gold" id="rback" hidden>🔁 HRAŤ ZNOVA</button></div></section>
+<button class="gold" id="rsp">🎡 SPIN</button> <button id="ru">↶ Späť</button> <button id="rrb">↻ Zopakuj</button> <button id="rdb">×2</button> <button id="rc">Zruš</button></div>
+<div class="card" id="rwv" hidden><div id="rwrap"><canvas id="rst" width="600" height="600"></canvas><canvas id="rwh" width="600" height="600"></canvas><i id="ball"></i></div><div id="rn">?</div><div id="hist"></div><div id="st"></div><div class="m" id="rres" style="font-size:22px"></div><div id="rb" style="color:#ccc;margin-bottom:8px"></div><button class="gold" id="rback" hidden>🔁 HRAŤ ZNOVA</button></div></section>
 
 <section id="g-bj"><div class="card"><div>Dealer 🤖 <span id="bdv"></span></div><div id="bd">—</div><br><div>Ty <span id="bpv"></span></div><div id="bp">—</div>
 <div class="m" id="bm"></div><button class="gold" id="bn">Rozdaj</button> <span id="ba" hidden><button id="bh">Hit</button> <button id="bs">Stand</button> <button id="bx">Double</button></span><br><small>Blackjack 3:2 · dealer berie do 17</small></div></section>
@@ -145,8 +164,8 @@ let bal=5000;try{bal=+localStorage.cpc||5000}catch(e){}
 function add(n){bal=Math.max(0,Math.floor(bal+n));try{localStorage.cpc=bal}catch(e){}$('#bal').textContent=bal.toLocaleString('sk')}
 const toast=t=>$('#toast').textContent=t;
 function getBet(){const b=Math.floor(+$('#bet').value)||0;if(b<10||b>bal){toast(b<10?'Minimálna stávka je 10.':'Nemáš dosť coinov! Obnov stránku pre bonusové koleso 🎡');return 0}toast('');return b}
-document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>$('#bet').value=b.dataset.b=='max'?bal:b.dataset.b);
-function go(t){document.body.classList.remove('wv');$('#rtab').hidden=false;$('#rwv').hidden=true;if(t!='slot'&&AU){AU=0;aui()}document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));document.querySelector(`[data-t=${t}]`).classList.add('on');$('#g-'+t).classList.add('on');document.body.classList.toggle('home',t=='home');toast('')}
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{$('#bet').value=b.dataset.b=='max'?bal:b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('sel',x==b))});
+function go(t){document.body.classList.toggle('rl',t=='rul');document.body.classList.remove('wv');$('#rtab').hidden=false;$('#rwv').hidden=true;if(t!='slot'&&AU){AU=0;aui()}document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));document.querySelector(`[data-t=${t}]`).classList.add('on');$('#g-'+t).classList.add('on');document.body.classList.toggle('home',t=='home');toast('')}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
 const deck=()=>{const d=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push({r,s});for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d};
 const cs=c=>{const r=c.r<11?c.r:'JQKA'[c.r-11],t='♠♥♦♣'[c.s];return `<div class="pc${c.s==1||c.s==2?' red':''}"><b>${r}<br>${t}</b><i>${c.r>10&&c.r<14?`<u>${r}</u>`:''}${t}</i><b class="e">${r}<br>${t}</b></div>`},hid='<div class="pc bk"></div>';
@@ -210,14 +229,20 @@ const ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,1
 (function(){const a=$('#rst').getContext('2d'),b=$('#rwh').getContext('2d'),C=150,P=2*Math.PI/37;a.scale(2,2);b.scale(2,2);
 const rg=(c,r0,r1,st)=>{const g=c.createRadialGradient(C,C,r0,C,C,r1);st.forEach((x,i)=>g.addColorStop(i/(st.length-1),x));return g};
 const ring=(c,r,f)=>{c.beginPath();c.arc(C,C,r,0,7);c.fillStyle=f;c.fill()};
-ring(a,149,rg(a,100,149,['#2a1505','#b5803a','#e0b060','#3a2008']));ring(a,138,'#0c0c0c');ring(a,133,rg(a,108,133,['#111','#333','#666']));
-for(let i=0;i<12;i++){a.save();a.translate(C,C);a.rotate(i*Math.PI/6);a.fillStyle='#ddd';a.fillRect(-2,-144,4,7);a.restore()}
-for(let i=0;i<37;i++){const n=ORD[i];b.beginPath();b.moveTo(C,C);b.arc(C,C,112,i*P-P/2-Math.PI/2,i*P+P/2-Math.PI/2);b.fillStyle=n?RED.has(n)?'#c1121f':'#151515':'#0a7a3a';b.fill();b.strokeStyle='#e8d9a8';b.lineWidth=1;b.stroke();
-b.save();b.translate(C,C);b.rotate(i*P);b.fillStyle='#fff';b.font='bold 11px sans-serif';b.textAlign='center';b.fillText(n,0,-98);b.restore()}
-ring(b,80,'#d4a017');ring(b,77,rg(b,0,77,['#f0d49a','#c99a55','#9a6b30']));
-b.strokeStyle='#8a5a2a55';for(let i=0;i<16;i++){b.beginPath();b.moveTo(C,C);b.lineTo(C+77*Math.cos(i*Math.PI/8),C+77*Math.sin(i*Math.PI/8));b.stroke()}
-b.strokeStyle='#ddd';b.lineWidth=6;b.lineCap='round';for(let i=0;i<4;i++){const q=i*Math.PI/2+.4;b.beginPath();b.moveTo(C,C);b.lineTo(C+52*Math.cos(q),C+52*Math.sin(q));b.stroke();ring(b,0,0);b.beginPath();b.arc(C+52*Math.cos(q),C+52*Math.sin(q),7,0,7);b.fillStyle=rg(b,0,8,['#fff','#999']);b.fill()}
-ring(b,22,rg(b,0,22,['#fff','#aaa','#444']))})();
+const arc=(c,r,w,f)=>{c.lineWidth=w;c.strokeStyle=f;c.beginPath();c.arc(C,C,r,0,7);c.stroke()};
+ring(a,149,rg(a,120,149,['#2a1204','#6e3f16','#c28a4a','#7a4a1c','#2a1204']));
+for(let i=0;i<50;i++){a.lineWidth=.5;a.strokeStyle=`rgba(40,18,4,${.12+Math.random()*.2})`;a.beginPath();a.arc(C,C,121+Math.random()*27,Math.random()*6,Math.random()*6+3);a.stroke()}
+arc(a,139,3,rg(a,136,141,['#7a5a10','#ffe27a','#7a5a10']));ring(a,136,'#070707');ring(a,133,rg(a,108,133,['#050505','#1f1f24','#4a4a52','#8c8c96']));arc(a,112,2.5,rg(a,110,114,['#555','#fff','#555']));
+for(let k=0;k<8;k++){a.save();a.translate(C,C);a.rotate(k*Math.PI/4+.39);const g=a.createLinearGradient(-5,0,5,0);g.addColorStop(0,'#7a5a10');g.addColorStop(.5,'#fff1a8');g.addColorStop(1,'#7a5a10');a.fillStyle=g;a.strokeStyle='#2a1a00';a.lineWidth=.8;a.beginPath();a.moveTo(0,-131);a.lineTo(5,-123);a.lineTo(0,-115);a.lineTo(-5,-123);a.closePath();a.fill();a.stroke();a.restore()}
+const CL={r:['#e5323f','#b3121f','#7a0a12'],k:['#3c3c3c','#161616','#050505'],g:['#1fb866','#0a7a3a','#05501f']};
+for(let i=0;i<37;i++){const n=ORD[i],s=i*P-P/2-Math.PI/2,e=s+P;b.beginPath();b.arc(C,C,112,s,e);b.arc(C,C,82,e,s,true);b.closePath();b.fillStyle=rg(b,82,112,CL[n?RED.has(n)?'r':'k':'g']);b.fill();
+b.strokeStyle='#e8dcb0';b.lineWidth=1.1;b.beginPath();b.moveTo(C+82*Math.cos(s),C+82*Math.sin(s));b.lineTo(C+112*Math.cos(s),C+112*Math.sin(s));b.stroke();
+b.save();b.translate(C,C);b.rotate(i*P);b.fillStyle='#fff';b.shadowColor='#000';b.shadowBlur=2;b.font='bold 10.5px Georgia,serif';b.textAlign='center';b.fillText(n,0,-98);b.restore()}
+arc(b,112,2,'#d9d9df');ring(b,82,'#b8860b');ring(b,79,rg(b,0,79,['#f6dba0','#d9a85c','#a87a3a','#7a5226']));
+b.strokeStyle='#7a522655';b.lineWidth=1;for(let i=0;i<12;i++){b.beginPath();b.moveTo(C,C);b.lineTo(C+79*Math.cos(i*Math.PI/6),C+79*Math.sin(i*Math.PI/6));b.stroke()}
+arc(b,58,2,'#d4a017');ring(b,40,rg(b,0,40,['#f2d28e','#c08a48','#8c5e2a']));
+for(let k=0;k<4;k++){b.save();b.translate(C,C);b.rotate(k*Math.PI/2+.4);const g=b.createLinearGradient(-4,0,4,0);g.addColorStop(0,'#777');g.addColorStop(.5,'#fff');g.addColorStop(1,'#666');b.fillStyle=g;b.shadowColor='#0008';b.shadowBlur=3;b.beginPath();b.moveTo(-3,-6);b.lineTo(-2,-50);b.lineTo(2,-50);b.lineTo(3,-6);b.fill();b.beginPath();b.arc(0,-52,6.5,0,7);b.fillStyle='#cfd2da';b.fill();b.shadowBlur=0;b.beginPath();b.arc(-2,-54,2,0,7);b.fillStyle='#fff';b.fill();b.restore()}
+ring(b,20,rg(b,0,20,['#fff','#b9bcc6','#4a4d57']));ring(b,7,rg(b,0,7,['#fff7c0','#d4a017','#7a5a10']))})();
 function rspin(n){return new Promise(res=>{const T=6500,t0=performance.now(),pa=ORD.indexOf(n)*360/37,bl=$('#ball'),wh=$('#rwh');let lt=0,lp=-1,dr=0;
 (function f(t){const x=Math.min(Math.max(t-t0,0)/T,1),e=1-Math.pow(1-x,2.4),wa=WA+640*(1-Math.pow(1-x,1.8)),rel=pa+360*7*(1-e);
 const r=128-(x>.55?Math.min(1,(x-.55)/.3)*30:0)+(x>.85?Math.abs(Math.sin((x-.85)*60))*(1-x)*36:0),ab=(wa+rel)*Math.PI/180;
@@ -234,20 +259,22 @@ for(let i=1;i<=36;i++)h+=g('n'+i,i,`${3-(i-1)%3}/${2+((i-1)/3|0)}`,RED.has(i)?'r
 [['d1','1st 12'],['d2','2nd 12'],['d3','3rd 12']].forEach(([k,l],i)=>h+=g(k,l,`4/${2+i*4}/5/${6+i*4}`));
 [['lo','1 – 18',''],['ev','PÁRNE',''],['red','◆','rd'],['blk','◆','bl'],['od','NEPÁRNE',''],['hi','19 – 36','']].forEach(([k,l,c],i)=>h+=g(k,l,`5/${2+i*2}/6/${4+i*2}`,c));
 $('#rg').innerHTML=h;$('#ro').innerHTML='';
-document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const v=getBet();if(!v)return;S.chip();add(-v);RB[b.dataset.k]=(RB[b.dataset.k]||0)+v;rr()})})();
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(RS)return;const v=getBet();if(!v)return;S.chip();add(-v);RB[b.dataset.k]=(RB[b.dataset.k]||0)+v;BS.push([b.dataset.k,v]);rr()})})();
 const rr=()=>{document.querySelectorAll('#rg [data-k]').forEach(b=>{const v=RB[b.dataset.k];if(v)b.dataset.v=v>=1000?v/1000+'k':v;else delete b.dataset.v});rr1()};const rr1=()=>$('#rt').textContent=Object.keys(RB).length?Object.entries(RB).map(([k,v])=>rn(k)+': '+v).join(' · '):'Žiadne stávky';
 const rwin=(k,n)=>k[0]=='c'?n>0&&n%3==+k[1]%3:k[0]=='n'?k=='n'+n:k=='red'?RED.has(n):k=='blk'?n>0&&!RED.has(n):k=='ev'?n>0&&n%2==0:k=='od'?n%2==1:k=='lo'?n>=1&&n<=18:k=='hi'?n>=19:k=='d1'?n>=1&&n<=12:k=='d2'?n>=13&&n<=24:n>=25;
-$('#rc').onclick=()=>{if(RS)return;add(Object.values(RB).reduce((a,b)=>a+b,0));RB={};rr()};let RS=0;
-let LB={};
+$('#rc').onclick=()=>{if(RS)return;add(Object.values(RB).reduce((a,b)=>a+b,0));RB={};BS=[];rr()};let RS=0,BS=[];
+let LB={},HS=[];
 const vw=m=>{$('#rtab').hidden=m;$('#rwv').hidden=!m;document.body.classList.toggle('wv',m)};
-$('#rsp').onclick=async()=>{if(RS)return;if(!Object.keys(RB).length){toast('Najprv polož stávku.');return}RS=1;toast('');LB={...RB};const tot=Object.values(RB).reduce((a,b)=>a+b,0);
+$('#rsp').onclick=async()=>{if(RS)return;if(!Object.keys(RB).length){toast('Najprv polož stávku.');return}RS=1;toast('');LB={...RB};BS=[];document.querySelectorAll('#rg .hit').forEach(x=>x.classList.remove('hit'));const tot=Object.values(RB).reduce((a,b)=>a+b,0);
 vw(1);$('#rres').textContent='';$('#rb').textContent='';$('#rback').hidden=true;const e=$('#rn');e.textContent='…';e.style.background='#333';await sl(600);
 const n=Math.random()*37|0;await rspin(n);e.textContent=n;e.style.background=n?RED.has(n)?'#b3121f':'#222':'#0a7a3a';
 let w=0;for(const[k,v]of Object.entries(RB))if(rwin(k,n))w+=v*(k[0]=='n'?36:'dc'.includes(k[0])?3:2);add(w);
 const ks=['red','blk','ev','od','lo','hi'],bt=['🤖 Robo','🤖 Mia'].map(x=>{const k=ks[Math.random()*6|0];return `${x} (200 na ${RN[k]}): ${rwin(k,n)?'vyhral':'prehral'}`});
-$('#rb').textContent=bt.join(' · ');$('#rres').textContent=w?`🎉 VYHRAL SI +${w} 🪙`:'Tentoraz nič…';w?yay(w>=tot*10):S.lose();RB={};rr();RS=0;$('#rback').hidden=false};
+HS.unshift(n);const cl=x=>x?RED.has(x)?'#b3121f':'#222':'#0a7a3a';$('#hist').innerHTML=HS.slice(0,12).map(x=>`<span style="background:${cl(x)}">${x}</span>`).join('');const cn={};HS.forEach(x=>cn[x]=(cn[x]||0)+1);const hot=Object.keys(cn).sort((p,q)=>cn[q]-cn[p])[0];$('#st').textContent=`🔴 ${HS.filter(x=>x&&RED.has(x)).length} · ⚫ ${HS.filter(x=>x&&!RED.has(x)).length} · 🟢 ${HS.filter(x=>!x).length} · 🔥 ${hot} (${cn[hot]}×)`;$('#rg [data-k="n'+n+'"]').classList.add('hit');$('#rb').textContent=bt.join(' · ');$('#rres').textContent=w?`🎉 VYHRAL SI +${w} 🪙`:'Tentoraz nič…';w?yay(w>=tot*10):S.lose();RB={};rr();RS=0;$('#rback').hidden=false};
 $('#rback').onclick=()=>vw(0);
-$('#rrb').onclick=()=>{if(RS)return;let c=0;for(const[k,v]of Object.entries(LB)){if(c+v>bal)break;c+=v;add(-v);RB[k]=(RB[k]||0)+v}rr();S.chip()};
+$('#ru').onclick=()=>{if(RS||!BS.length)return;const[k,v]=BS.pop();add(v);RB[k]-=v;if(RB[k]<=0)delete RB[k];rr()};
+$('#rdb').onclick=()=>{if(RS)return;const t=Object.values(RB).reduce((a,b)=>a+b,0);if(!t||t>bal){toast('Nemáš dosť coinov na zdvojnásobenie.');return}for(const[k,v]of Object.entries(RB)){add(-v);RB[k]+=v;BS.push([k,v])}rr();S.chip()};
+$('#rrb').onclick=()=>{if(RS)return;let c=0;for(const[k,v]of Object.entries(LB)){if(c+v>bal)break;c+=v;add(-v);RB[k]=(RB[k]||0)+v;BS.push([k,v])}rr();S.chip()};
 
 /* ===== BLACKJACK ===== */
 let BJ=null;const bv=h=>{let t=0,a=0;h.forEach(c=>{if(c.r==14){a++;t+=11}else t+=c.r>10?10:c.r});while(t>21&&a--)t-=10;return t};
